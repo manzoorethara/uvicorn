@@ -1,21 +1,17 @@
 from __future__ import annotations
-
 import asyncio
 from collections.abc import Callable
-
 AutoWebSocketsProtocol: Callable[..., asyncio.Protocol] | None
 try:
-    import websockets  # noqa
-except ImportError:  # pragma: no cover
+    import websockets
+except ImportError:
     try:
-        import wsproto  # noqa
+        import wsproto
     except ImportError:
         AutoWebSocketsProtocol = None
     else:
         from uvicorn.protocols.websockets.wsproto_impl import WSProtocol
-
         AutoWebSocketsProtocol = WSProtocol
 else:
     from uvicorn.protocols.websockets.websockets_impl import WebSocketProtocol
-
     AutoWebSocketsProtocol = WebSocketProtocol

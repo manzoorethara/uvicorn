@@ -27,34 +27,26 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 """
-
 from __future__ import annotations
-
 import sys
 import types
 from collections.abc import Awaitable, Callable, Iterable, MutableMapping
 from typing import Any, Literal, Protocol, TypedDict
-
-if sys.version_info >= (3, 11):  # pragma: py-lt-311
+if sys.version_info >= (3, 11):
     from typing import NotRequired
-else:  # pragma: py-gte-311
+else:
     from typing_extensions import NotRequired
-
-# WSGI
 Environ = MutableMapping[str, Any]
 ExcInfo = tuple[type[BaseException], BaseException, types.TracebackType | None]
 StartResponse = Callable[[str, Iterable[tuple[str, str]], ExcInfo | None], None]
 WSGIApp = Callable[[Environ, StartResponse], Iterable[bytes] | BaseException]
 
-
-# ASGI
 class ASGIVersions(TypedDict):
     spec_version: str
-    version: Literal["2.0"] | Literal["3.0"]
-
+    version: Literal['2.0'] | Literal['3.0']
 
 class HTTPScope(TypedDict):
-    type: Literal["http"]
+    type: Literal['http']
     asgi: ASGIVersions
     http_version: str
     method: str
@@ -69,9 +61,8 @@ class HTTPScope(TypedDict):
     state: NotRequired[dict[str, Any]]
     extensions: NotRequired[dict[str, dict[object, object]]]
 
-
 class WebSocketScope(TypedDict):
-    type: Literal["websocket"]
+    type: Literal['websocket']
     asgi: ASGIVersions
     http_version: str
     scheme: str
@@ -86,189 +77,128 @@ class WebSocketScope(TypedDict):
     state: NotRequired[dict[str, Any]]
     extensions: NotRequired[dict[str, dict[object, object]]]
 
-
 class LifespanScope(TypedDict):
-    type: Literal["lifespan"]
+    type: Literal['lifespan']
     asgi: ASGIVersions
     state: NotRequired[dict[str, Any]]
-
-
 WWWScope = HTTPScope | WebSocketScope
 Scope = HTTPScope | WebSocketScope | LifespanScope
 
-
 class HTTPRequestEvent(TypedDict):
-    type: Literal["http.request"]
+    type: Literal['http.request']
     body: bytes
     more_body: bool
 
-
 class HTTPResponseDebugEvent(TypedDict):
-    type: Literal["http.response.debug"]
+    type: Literal['http.response.debug']
     info: dict[str, object]
 
-
 class HTTPResponseStartEvent(TypedDict):
-    type: Literal["http.response.start"]
+    type: Literal['http.response.start']
     status: int
     headers: NotRequired[Iterable[tuple[bytes, bytes]]]
     trailers: NotRequired[bool]
 
-
 class HTTPResponseBodyEvent(TypedDict):
-    type: Literal["http.response.body"]
+    type: Literal['http.response.body']
     body: bytes
     more_body: NotRequired[bool]
 
-
 class HTTPResponseTrailersEvent(TypedDict):
-    type: Literal["http.response.trailers"]
+    type: Literal['http.response.trailers']
     headers: Iterable[tuple[bytes, bytes]]
     more_trailers: bool
 
-
 class HTTPServerPushEvent(TypedDict):
-    type: Literal["http.response.push"]
+    type: Literal['http.response.push']
     path: str
     headers: Iterable[tuple[bytes, bytes]]
 
-
 class HTTPDisconnectEvent(TypedDict):
-    type: Literal["http.disconnect"]
-
+    type: Literal['http.disconnect']
 
 class WebSocketConnectEvent(TypedDict):
-    type: Literal["websocket.connect"]
-
+    type: Literal['websocket.connect']
 
 class WebSocketAcceptEvent(TypedDict):
-    type: Literal["websocket.accept"]
+    type: Literal['websocket.accept']
     subprotocol: NotRequired[str | None]
     headers: NotRequired[Iterable[tuple[bytes, bytes]]]
 
-
 class _WebSocketReceiveEventBytes(TypedDict):
-    type: Literal["websocket.receive"]
+    type: Literal['websocket.receive']
     bytes: bytes
     text: NotRequired[None]
-
 
 class _WebSocketReceiveEventText(TypedDict):
-    type: Literal["websocket.receive"]
+    type: Literal['websocket.receive']
     bytes: NotRequired[None]
     text: str
-
-
 WebSocketReceiveEvent = _WebSocketReceiveEventBytes | _WebSocketReceiveEventText
 
-
 class _WebSocketSendEventBytes(TypedDict):
-    type: Literal["websocket.send"]
+    type: Literal['websocket.send']
     bytes: bytes
     text: NotRequired[None]
 
-
 class _WebSocketSendEventText(TypedDict):
-    type: Literal["websocket.send"]
+    type: Literal['websocket.send']
     bytes: NotRequired[None]
     text: str
-
-
 WebSocketSendEvent = _WebSocketSendEventBytes | _WebSocketSendEventText
 
-
 class WebSocketResponseStartEvent(TypedDict):
-    type: Literal["websocket.http.response.start"]
+    type: Literal['websocket.http.response.start']
     status: int
     headers: Iterable[tuple[bytes, bytes]]
 
-
 class WebSocketResponseBodyEvent(TypedDict):
-    type: Literal["websocket.http.response.body"]
+    type: Literal['websocket.http.response.body']
     body: bytes
     more_body: NotRequired[bool]
 
-
 class WebSocketDisconnectEvent(TypedDict):
-    type: Literal["websocket.disconnect"]
+    type: Literal['websocket.disconnect']
     code: int
     reason: NotRequired[str | None]
 
-
 class WebSocketCloseEvent(TypedDict):
-    type: Literal["websocket.close"]
+    type: Literal['websocket.close']
     code: NotRequired[int]
     reason: NotRequired[str | None]
 
-
 class LifespanStartupEvent(TypedDict):
-    type: Literal["lifespan.startup"]
-
+    type: Literal['lifespan.startup']
 
 class LifespanShutdownEvent(TypedDict):
-    type: Literal["lifespan.shutdown"]
-
+    type: Literal['lifespan.shutdown']
 
 class LifespanStartupCompleteEvent(TypedDict):
-    type: Literal["lifespan.startup.complete"]
-
+    type: Literal['lifespan.startup.complete']
 
 class LifespanStartupFailedEvent(TypedDict):
-    type: Literal["lifespan.startup.failed"]
+    type: Literal['lifespan.startup.failed']
     message: str
-
 
 class LifespanShutdownCompleteEvent(TypedDict):
-    type: Literal["lifespan.shutdown.complete"]
-
+    type: Literal['lifespan.shutdown.complete']
 
 class LifespanShutdownFailedEvent(TypedDict):
-    type: Literal["lifespan.shutdown.failed"]
+    type: Literal['lifespan.shutdown.failed']
     message: str
-
-
 WebSocketEvent = WebSocketReceiveEvent | WebSocketDisconnectEvent | WebSocketConnectEvent
-
-
-ASGIReceiveEvent = (
-    HTTPRequestEvent
-    | HTTPDisconnectEvent
-    | WebSocketConnectEvent
-    | WebSocketReceiveEvent
-    | WebSocketDisconnectEvent
-    | LifespanStartupEvent
-    | LifespanShutdownEvent
-)
-
-
-ASGISendEvent = (
-    HTTPResponseStartEvent
-    | HTTPResponseBodyEvent
-    | HTTPResponseTrailersEvent
-    | HTTPServerPushEvent
-    | HTTPDisconnectEvent
-    | WebSocketAcceptEvent
-    | WebSocketSendEvent
-    | WebSocketResponseStartEvent
-    | WebSocketResponseBodyEvent
-    | WebSocketCloseEvent
-    | LifespanStartupCompleteEvent
-    | LifespanStartupFailedEvent
-    | LifespanShutdownCompleteEvent
-    | LifespanShutdownFailedEvent
-)
-
-
+ASGIReceiveEvent = HTTPRequestEvent | HTTPDisconnectEvent | WebSocketConnectEvent | WebSocketReceiveEvent | WebSocketDisconnectEvent | LifespanStartupEvent | LifespanShutdownEvent
+ASGISendEvent = HTTPResponseStartEvent | HTTPResponseBodyEvent | HTTPResponseTrailersEvent | HTTPServerPushEvent | HTTPDisconnectEvent | WebSocketAcceptEvent | WebSocketSendEvent | WebSocketResponseStartEvent | WebSocketResponseBodyEvent | WebSocketCloseEvent | LifespanStartupCompleteEvent | LifespanStartupFailedEvent | LifespanShutdownCompleteEvent | LifespanShutdownFailedEvent
 ASGIReceiveCallable = Callable[[], Awaitable[ASGIReceiveEvent]]
 ASGISendCallable = Callable[[ASGISendEvent], Awaitable[None]]
 
-
 class ASGI2Protocol(Protocol):
-    def __init__(self, scope: Scope) -> None: ...  # pragma: no cover
 
-    async def __call__(self, receive: ASGIReceiveCallable, send: ASGISendCallable) -> None: ...  # pragma: no cover
+    def __init__(self, scope: Scope) -> None:
+        ...
 
-
+    async def __call__(self, receive: ASGIReceiveCallable, send: ASGISendCallable) -> None:
+        ...
 ASGI2Application = type[ASGI2Protocol]
 ASGI3Application = Callable[[Scope, ASGIReceiveCallable, ASGISendCallable], Awaitable[None]]
 ASGIApplication = ASGI2Application | ASGI3Application
